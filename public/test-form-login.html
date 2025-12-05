@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Form Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; }
+        .container { border: 1px solid #ccc; padding: 20px; border-radius: 5px; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { padding: 10px; font-size: 14px; width: 100%; box-sizing: border-box; }
+        button { padding: 10px 20px; background: #1e3a8a; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #1a2a5a; }
+        .response { margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 4px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Admin Login Form</h1>
+        <p>This form will submit to the actual login endpoint with CSRF token.</p>
+        
+        <form id="loginForm" action="/admin/login" method="POST">
+            <input type="hidden" name="_token" id="csrf_token">
+            
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" value="admin@pendma.id" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" value="password123" required>
+            </div>
+            
+            <button type="submit">Login</button>
+        </form>
+        
+        <div id="response" class="response"></div>
+    </div>
+
+    <script>
+        // Get CSRF token from meta tag or document
+        document.addEventListener('DOMContentLoaded', function() {
+            // Try to get from meta tag
+            let token = document.querySelector('meta[name="csrf-token"]')?.content;
+            
+            if (!token) {
+                // Try to get from /admin/debug endpoint
+                fetch('/admin/debug')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.session_all._token) {
+                            document.getElementById('csrf_token').value = data.session_all._token;
+                        }
+                    })
+                    .catch(e => console.log('Could not get CSRF token:', e));
+            } else {
+                document.getElementById('csrf_token').value = token;
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            // Allow normal form submission
+            console.log('Submitting login form...');
+        });
+    </script>
+</body>
+</html>
